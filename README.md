@@ -1,5 +1,10 @@
 # Task API
 
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
+
 REST API para gestión de tareas por usuario, construida con FastAPI y MySQL. Permite crear usuarios, asignarles tareas y gestionar el estado de cada tarea.
 
 ---
@@ -29,8 +34,8 @@ REST API para gestión de tareas por usuario, construida con FastAPI y MySQL. Pe
 1. Clonar el repositorio:
 
 ```bash
-git clone https://github.com/tu-usuario/task-api.git
-cd task-api
+git clone https://github.com/Orlando1437/task-api-fastapi.git
+cd task-api-fastapi
 ```
 
 2. Crear el archivo `.env` a partir del ejemplo:
