@@ -1,31 +1,41 @@
-version: '3.9'
-
+# Entorno local: MySQL 8.4 + la API. Los valores vienen del .env de esta carpeta (ver .env.example).
+# Puertos en tu PC elegidos para no chocar con otros proyectos: API 8025, MySQL 3310.
 services:
+  db:
+    image: mysql:8.4
+    container_name: task-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      TZ: America/Lima
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "${DB_PORT:-3310}:3306"
+    volumes:
+      - task-datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   api:
     build: .
-    container_name: task_api
-    restart: on-failure
-    env_file:
-      - .env
-    ports:
-      - "8000:8000"
-    volumes:
-      - .:/app
-    depends_on:
-      - mysql
-
-  mysql:
-    image: mysql:8
-    container_name: mysql_task_api
-    restart: always
+    container_name: task-api
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: taskdb
+      # Dentro de Docker la base se llama "db", no localhost.
+      DATABASE_URL: mysql+pymysql://${DB_USER}:${DB_PASSWORD}@db:3306/${DB_NAME}?charset=utf8mb4
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
     ports:
-      - "3307:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
+      - "${HOST_PORT:-8025}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
-  mysql_data:
+  task-datos:
